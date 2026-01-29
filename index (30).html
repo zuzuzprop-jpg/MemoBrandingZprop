@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="ms">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Memo Rasmi ZPROP®</title>
+  <style>
+    :root { color-scheme: dark; }
+    body{margin:0;font-family:system-ui,Segoe UI,Arial;background:#0b0b0d;color:#fff}
+    .wrap{max-width:980px;margin:0 auto;padding:20px 14px 40px}
+    .card{border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);
+      border-radius:18px;padding:14px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+    .topbar{display:flex;justify-content:space-between;margin-bottom:12px}
+    .title{font-weight:800;font-size:16px}
+    .hint{font-size:12px;opacity:.8}
+    .viewer{position:relative;border-radius:14px;overflow:hidden;
+      border:1px solid rgba(255,255,255,.10);background:#0a0a0c}
+    #pages{padding:10px}
+    canvas{display:block;width:100%;margin:0 auto 12px;border-radius:10px;
+      background:#111;user-select:none;pointer-events:none}
+    .shield{position:absolute;inset:0;background:repeating-linear-gradient(
+      135deg,rgba(255,215,0,.05)0px,rgba(255,215,0,.05)12px,
+      rgba(0,0,0,0)12px,rgba(0,0,0,0)24px);mix-blend-mode:overlay}
+    .watermark{position:absolute;inset:0;display:flex;align-items:center;
+      justify-content:center;opacity:.18;font-weight:900;
+      letter-spacing:6px;font-size:32px;color:gold;transform:rotate(-18deg)}
+    *{-webkit-user-select:none;user-select:none}
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div>
+      <div class="title">Memo Rasmi – Penggunaan Branding ZPROP®</div>
+      <div class="hint">Bacaan sahaja</div>
+    </div>
+    <div class="hint" id="status">Loading…</div>
+  </div>
+  <div class="card">
+    <div class="viewer">
+      <div id="pages"></div>
+      <div class="watermark">ZPROP® READ ONLY</div>
+      <div class="shield"></div>
+    </div>
+  </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.min.js"></script>
+<script>
+document.addEventListener("contextmenu",e=>e.preventDefault());
+const pdfjsLib=window["pdfjs-dist/build/pdf"];
+pdfjsLib.GlobalWorkerOptions.workerSrc=
+ "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.worker.min.js";
+const url="memo.pdf";
+const pagesEl=document.getElementById("pages");
+const statusEl=document.getElementById("status");
+pdfjsLib.getDocument(url).promise.then(async pdf=>{
+ statusEl.textContent=pdf.numPages+" page";
+ for(let i=1;i<=pdf.numPages;i++){
+  statusEl.textContent="Loading "+i+"/"+pdf.numPages;
+  const page=await pdf.getPage(i);
+  const viewport=page.getViewport({scale:1.6});
+  const canvas=document.createElement("canvas");
+  canvas.width=viewport.width;canvas.height=viewport.height;
+  pagesEl.appendChild(canvas);
+  await page.render({canvasContext:canvas.getContext("2d"),viewport}).promise;
+ }
+ statusEl.textContent="Ready";
+});
+</script>
+</body>
+</html>
